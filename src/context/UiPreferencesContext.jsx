@@ -10,12 +10,12 @@ import React, { createContext, useContext, useMemo, useState } from 'react';
  * - `dialLayout`: 'rows' (default) or 'grid' (three dials per row).
  * - `showLabels`: adds text labels to icon-only rail/top-bar buttons.
  *   Defaults on for coarse-pointer (touch) devices.
- * Persisted to localStorage under `artapp-studio-v1-ui-prefs`.
+ * Persisted to localStorage under `artapp-flow-v1-ui-prefs`.
  */
 
 const UiPreferencesContext = createContext(null);
 
-const LS_UI_PREFS = 'artapp-studio-v1-ui-prefs';
+const LS_UI_PREFS = 'artapp-flow-v1-ui-prefs';
 
 const isCoarsePointer = () => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;

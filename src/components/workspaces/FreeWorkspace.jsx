@@ -3,9 +3,10 @@ import {
   AudioLines, CirclePause, CirclePlay, Download, Dices, FolderOpen, Fullscreen,
   Hand, Menu, MousePointer2, Palette, Pentagon, Play, Radio, Redo2,
   Save, Search, Settings2, Share2, Sparkles, Square, Undo2, Waypoints, X,
-  SlidersHorizontal,
+  SlidersHorizontal, Waves,
 } from 'lucide-react';
 import Canvas from '../Canvas';
+import FlowCanvas from '../FlowCanvas.jsx';
 import ImportAdjustPanel from '../global/ImportAdjustPanel.jsx';
 import StudioCommandPalette from './StudioCommandPalette.jsx';
 import StudioInspector from './StudioInspector.jsx';
@@ -13,6 +14,7 @@ import KeyboardShortcutsOverlay from '../global/KeyboardShortcutsOverlay.jsx';
 import { buildStudioCommands, matchesStudioShortcut } from '../../commands/studioCommands.js';
 import { shouldIgnoreGlobalKey } from '../../utils/domUtils.js';
 import { useUiPreferences } from '../../context/UiPreferencesContext.jsx';
+import { useAppState } from '../../context/AppStateContext.jsx';
 import './StudioWorkspace.css';
 
 const inspectorItems = [
@@ -23,6 +25,7 @@ const editorTools = [
   ['select', MousePointer2, 'Select', 'Select'], ['nodes', Waypoints, 'Edit nodes', 'Nodes'],
   ['newLine', Share2, 'Draw line', 'Line'], ['polygon', Pentagon, 'Draw polygon', 'Polygon'],
   ['pull', Sparkles, 'Pull nodes', 'Pull'], ['view', Hand, 'Pan and zoom', 'Pan'],
+  ['flow', Waves, 'Flow interaction', 'Flow'],
 ];
 const fireNodeTool = tool => window.dispatchEvent(new CustomEvent('artapp:node-tool', { detail: { tool } }));
 
@@ -36,6 +39,7 @@ const FreeWorkspace = ({ canvasRef, canvasProps, importAdjustProps, floatingActi
   const [toolToast, setToolToast] = useState(null);
   const toastTimerRef = useRef(null);
   const { showLabels } = useUiPreferences();
+  const { flow, setFlow } = useAppState();
 
   const openSection = useCallback(section => { setActiveSection(section); setInspectorOpen(true); }, []);
   const focusControl = useCallback((id, section = 'Global') => {
@@ -43,6 +47,12 @@ const FreeWorkspace = ({ canvasRef, canvasProps, importAdjustProps, floatingActi
     requestAnimationFrame(() => document.getElementById(id)?.focus());
   }, [openSection]);
   const chooseTool = useCallback(tool => {
+    if (floatingActionProps.isRecording && ((tool === 'flow') !== flow.enabled)) {
+      setToolToast('Stop recording before switching canvas modes');
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setToolToast(null), 2200);
+      return;
+    }
     setActiveTool(tool);
     const label = editorTools.find(item => item[0] === tool)?.[2];
     if (label) {
@@ -50,13 +60,23 @@ const FreeWorkspace = ({ canvasRef, canvasProps, importAdjustProps, floatingActi
       clearTimeout(toastTimerRef.current);
       toastTimerRef.current = setTimeout(() => setToolToast(null), 1200);
     }
+    if (tool === 'flow') {
+      bottomPanelProps.setIsNodeEditMode?.(false);
+      setFlow(previous => ({ ...previous, enabled: true }));
+      openSection('Flow');
+      return;
+    }
+    if (flow.enabled) {
+      const snapshot = canvasRef.current?.getFlowSnapshot?.();
+      setFlow(previous => ({ ...previous, enabled: false, snapshot: snapshot || previous.snapshot }));
+    }
     if (tool === 'select') {
       bottomPanelProps.setIsNodeEditMode?.(false);
       return;
     }
     bottomPanelProps.setIsNodeEditMode?.(true);
     fireNodeTool(tool === 'nodes' ? 'select' : tool);
-  }, [bottomPanelProps]);
+  }, [bottomPanelProps, canvasRef, floatingActionProps.isRecording, flow.enabled, openSection, setFlow]);
 
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
@@ -64,12 +84,14 @@ const FreeWorkspace = ({ canvasRef, canvasProps, importAdjustProps, floatingActi
   // (N shortcut, layer menu "Edit nodes", inspector controls).
   useEffect(() => {
     const nodeEdit = !!bottomPanelProps.isNodeEditMode;
+    if (nodeEdit && flow.enabled) setFlow(previous => ({ ...previous, enabled: false }));
     setActiveTool(current => {
+      if (flow.enabled && !nodeEdit) return 'flow';
       if (!nodeEdit && current !== 'select') return 'select';
       if (nodeEdit && current === 'select') return 'nodes';
       return current;
     });
-  }, [bottomPanelProps.isNodeEditMode]);
+  }, [bottomPanelProps.isNodeEditMode, flow.enabled, setFlow]);
 
   const commands = useMemo(() => buildStudioCommands({
     save: bottomPanelProps.onQuickSave, open: bottomPanelProps.onQuickLoad,
@@ -113,7 +135,9 @@ const FreeWorkspace = ({ canvasRef, canvasProps, importAdjustProps, floatingActi
 
   return (
     <div className={`studio-workspace${presentation ? ' presentation' : ''}${showLabels ? ' show-labels' : ''}`}>
-      <div className="studio-canvas"><Canvas ref={canvasRef} {...canvasProps} /></div>
+      <div className="studio-canvas">{flow.enabled && !canvasProps.isNodeEditMode
+        ? <FlowCanvas ref={canvasRef} {...canvasProps} backgroundImage={bottomPanelProps.backgroundImage} flow={flow} setFlow={setFlow} />
+        : <Canvas ref={canvasRef} {...canvasProps} />}</div>
       {!presentation && <>
         <header className="studio-topbar">
           <div className="studio-project-wrap">

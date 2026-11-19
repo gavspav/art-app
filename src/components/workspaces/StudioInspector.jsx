@@ -8,6 +8,7 @@ import LayerStrip from '../inspector/LayerStrip.jsx';
 import ShapeSection from '../inspector/sections/ShapeSection.jsx';
 import ColourSection from '../inspector/sections/ColourSection.jsx';
 import MotionSection from '../inspector/sections/MotionSection.jsx';
+import FlowSection from '../inspector/sections/FlowSection.jsx';
 import RoutingLists from '../inspector/RoutingLists.jsx';
 import {
   AudioReactiveSection,
@@ -228,6 +229,7 @@ export default function StudioInspector({ activeSection, onClose, props }) {
       {layerSection && <LayerStrip props={props} />}
       <div className="studio-inspector-scroll">
         {activeSection === 'Global' && <StudioGlobalControls props={props} />}
+        {activeSection === 'Flow' && <FlowSection props={props} />}
         {activeSection === 'Shape' && <ShapeSection props={props} />}
         {activeSection === 'Colour' && <ColourSection props={props} />}
         {activeSection === 'Motion' && <><MotionSection props={props} /><section className="insp-section"><div className="insp-section-head"><h3>Tempo</h3></div><BPMSection /></section></>}

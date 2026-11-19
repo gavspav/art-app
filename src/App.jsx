@@ -89,6 +89,7 @@ const MainApp = () => {
   const appStateCtx = useAppState();
   const {
     isFrozen, setIsFrozen,
+    flow,
 	    enableBreathing, setEnableBreathing,
 	    energyInfluence,
 	    setEnergyInfluence,
@@ -644,7 +645,7 @@ const MainApp = () => {
 
   // Start animation loop (position, bounce/drift, z-scale)
   // Modulations are now read from the store and applied in a single pass
-  const pauseForNodeEditing = isNodeEditMode;
+  const pauseForNodeEditing = isNodeEditMode || !!flow?.enabled;
   useAnimation(null, isFrozen || pauseForNodeEditing, globalSpeedMultiplier, zIgnore, modulationStore, null, layersRef, animatedLayersRef, null);
 
   // Config save/load from contexts
@@ -659,14 +660,14 @@ const MainApp = () => {
 	  // Randomize All include toggles (Global section) — store locally to control Randomize All behavior
 	  const [includeRnd, setIncludeRnd] = useState(() => {
       try {
-        const stored = window.localStorage.getItem('artapp-studio-v1-includeRnd');
+        const stored = window.localStorage.getItem('artapp-flow-v1-includeRnd');
         if (stored) return { ...DEFAULT_INCLUDE_RND, ...JSON.parse(stored) };
       } catch { /* ignore */ }
       return DEFAULT_INCLUDE_RND;
     });
     useEffect(() => {
       includeRndRef.current = includeRnd;
-      try { window.localStorage.setItem('artapp-studio-v1-includeRnd', JSON.stringify(includeRnd)); } catch { /* ignore */ }
+      try { window.localStorage.setItem('artapp-flow-v1-includeRnd', JSON.stringify(includeRnd)); } catch { /* ignore */ }
     }, [includeRnd]);
 	  const getIsRnd = React.useCallback((id) => !!includeRnd[id], [includeRnd]);
 	  const setIsRnd = React.useCallback((id, v) => setIncludeRnd(prev => ({ ...prev, [id]: !!v })), []);
@@ -703,10 +704,16 @@ const MainApp = () => {
     (Array.isArray(uiLayers) ? uiLayers : []).map((l, i) => l?.name || `Layer ${i + 1}`)
   ), [uiLayers]);
 
+  const getCurrentAppStateWithFlow = useCallback(() => {
+    const state = getCurrentAppState();
+    const snapshot = state.flow?.enabled ? canvasRef.current?.getFlowSnapshot?.() : null;
+    return snapshot ? { ...state, flow: { ...state.flow, snapshot } } : state;
+  }, [getCurrentAppState]);
+
   const documentHistory = useDocumentHistory({
     capture: () => ({
       parameters,
-      appState: { ...getCurrentAppState(), includeRnd },
+      appState: { ...getCurrentAppStateWithFlow(), includeRnd },
       audioConfig: getAudioSnapshot?.() || null,
       bpmConfig: getBPMSnapshot?.() || null,
       midiMappings: midiMappings || {},
@@ -714,7 +721,7 @@ const MainApp = () => {
     restore: snapshot => {
       if (Array.isArray(snapshot?.parameters)) applyParametersSnapshot?.(snapshot.parameters);
       if (snapshot?.appState) {
-        loadAppState?.(snapshot.appState);
+        loadAppState?.(snapshot.appState.flow?.enabled ? { ...snapshot.appState, isFrozen: true } : snapshot.appState);
         if (snapshot.appState.includeRnd) setIncludeRnd({ ...DEFAULT_INCLUDE_RND, ...snapshot.appState.includeRnd });
       }
       if (snapshot?.audioConfig) applyAudioSnapshot?.(snapshot.audioConfig);
@@ -732,7 +739,7 @@ const MainApp = () => {
     canvasRef,
     configFileInputRef,
     parameters,
-    getCurrentAppState,
+    getCurrentAppState: getCurrentAppStateWithFlow,
     includeRnd,
     setIncludeRnd,
     defaultIncludeRnd: DEFAULT_INCLUDE_RND,
@@ -1305,7 +1312,7 @@ const MainApp = () => {
     hideBaseLayers: audioSpawnPresetActive && audioSpawnEnabled,
     hideLayerIndex: audioSpawnEnabled ? selectedLayerIndex : -1,
     hideLayerId: audioSpawnEnabled ? (layers?.[selectedLayerIndex]?.id || null) : null,
-    isFrozen: isFrozen || pauseForNodeEditing,
+    isFrozen: isFrozen || isNodeEditMode,
     colorFadeWhileFrozen,
     backgroundColor,
     globalSeed,
@@ -1347,6 +1354,8 @@ const MainApp = () => {
   };
 
   const bottomPanelProps = {
+    beginHistory: documentHistory.begin,
+    commitHistory: documentHistory.commit,
     canUndo: documentHistory.canUndo,
     canRedo: documentHistory.canRedo,
     undo: documentHistory.undo,

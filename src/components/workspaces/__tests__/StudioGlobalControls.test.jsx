@@ -37,7 +37,7 @@ describe('StudioGlobalControls', () => {
     fireEvent.focus(randomMax);
     fireEvent.change(randomMax, { target: { value: '4' } });
     fireEvent.blur(randomMax);
-    const stored = JSON.parse(localStorage.getItem('artapp-studio-v1-parameters'));
+    const stored = JSON.parse(localStorage.getItem('artapp-flow-v1-parameters'));
     expect(stored.find(parameter => parameter.id === 'globalSpeedMultiplier').randomMax).toBe(4);
   });
 

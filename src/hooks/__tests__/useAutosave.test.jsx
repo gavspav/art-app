@@ -30,7 +30,7 @@ describe('useAutosave', () => {
     renderHook(() => useAutosave(props));
     act(() => vi.advanceTimersByTime(30000));
     expect(props.setIsDirty).toHaveBeenCalledWith(false);
-    expect(JSON.parse(localStorage.getItem('artapp-studio-v1-autosave-0')).appState.isFrozen).toBe(true);
+    expect(JSON.parse(localStorage.getItem('artapp-flow-v1-autosave-0')).appState.isFrozen).toBe(true);
   });
 
   test('keeps the project dirty when storage rejects the save', () => {

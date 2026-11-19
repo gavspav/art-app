@@ -3,8 +3,8 @@ import { useEffect, useRef } from 'react';
 const AUTOSAVE_INTERVAL_MS = 30000; // 30s
 const MIN_GAP_BETWEEN_SAVES_MS = 10000; // 10s
 const AUTOSAVE_SLOT_COUNT = 3;
-const META_KEY = 'artapp-studio-v1-autosave-meta';
-const SLOT_PREFIX = 'artapp-studio-v1-autosave-';
+const META_KEY = 'artapp-flow-v1-autosave-meta';
+const SLOT_PREFIX = 'artapp-flow-v1-autosave-';
 
 const hasStorage = () => typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 

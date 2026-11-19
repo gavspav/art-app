@@ -91,6 +91,8 @@ export function useDocumentHistory({ capture, restore, limit = 50 }) {
   }, []);
 
   return {
+    begin,
+    commit,
     undo,
     redo,
     reset,

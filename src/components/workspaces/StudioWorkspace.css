@@ -67,6 +67,15 @@ kbd { border:1px solid rgba(255,255,255,.12); border-radius:5px; padding:2px 5px
 .studio-import-adjust { position:fixed; z-index:90; right:400px; bottom:20px; }
 .studio-exit-presentation { position:fixed; z-index:100; top:max(14px,env(safe-area-inset-top)); right:max(14px,env(safe-area-inset-right)); min-height:44px; padding:0 14px; display:flex; align-items:center; gap:7px; border:1px solid var(--studio-line); border-radius:10px; background:rgba(25,26,30,.82); color:white; backdrop-filter:blur(12px); }
 .studio-tool-toast { position:fixed; z-index:85; top:76px; left:50%; transform:translateX(-50%); padding:6px 12px; border:1px solid var(--studio-line); border-radius:999px; background:rgba(25,26,30,.9); font-size:12px; pointer-events:none; }
+.flow-section p { color:var(--studio-muted); font-size:12px; line-height:1.5; }
+.flow-mode,.flow-actions { display:flex; gap:8px; margin:12px 0; }
+.flow-mode button,.flow-actions button { flex:1; min-height:42px; padding:6px; border:1px solid var(--studio-line); border-radius:8px; background:rgba(255,255,255,.04); color:var(--studio-text); font-size:12px; }
+.flow-mode button.active { background:rgba(121,168,255,.22); border-color:var(--studio-accent); }
+.flow-control { display:grid; grid-template-columns:1fr auto; gap:5px; margin:14px 0; color:var(--studio-text); font-size:12px; }
+.flow-control output { color:var(--studio-muted); font-variant-numeric:tabular-nums; }
+.flow-control input { grid-column:1 / -1; accent-color:var(--studio-accent); min-height:24px; }
+.flow-check { display:flex; justify-content:flex-start; gap:8px; min-height:40px; font-size:12px; }
+.flow-check input { accent-color:var(--studio-accent); }
 
 /* Icon labels (touch discoverability) --------------------------------------- */
 .studio-rail-label,.studio-top-label { display:none; }

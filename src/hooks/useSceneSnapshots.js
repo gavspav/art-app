@@ -96,7 +96,8 @@ export function useSceneSnapshots({
     };
     try {
       const text = await file.text();
-      const data = JSON.parse(text);
+      const parsed = JSON.parse(text);
+      const data = Array.isArray(parsed) ? { parameters: parsed } : parsed;
       if (!data || typeof data !== 'object' || (!Array.isArray(data.parameters) && !data.appState)) {
         throw new Error('This file does not contain an Art Studio project');
       }
@@ -122,11 +123,11 @@ export function useSceneSnapshots({
       const name = base;
       let persisted = true;
       try {
-        const key = `artapp-studio-v1-config-${name}`;
+        const key = `artapp-flow-v1-config-${name}`;
         localStorage.setItem(key, JSON.stringify(data));
-        const list = JSON.parse(localStorage.getItem('artapp-studio-v1-config-list') || '[]');
+        const list = JSON.parse(localStorage.getItem('artapp-flow-v1-config-list') || '[]');
         if (!list.includes(name)) {
-          localStorage.setItem('artapp-studio-v1-config-list', JSON.stringify([...list, name]));
+          localStorage.setItem('artapp-flow-v1-config-list', JSON.stringify([...list, name]));
         }
       } catch (storageError) {
         console.warn('[Import] Failed to persist config to localStorage; proceeding without saving', storageError);

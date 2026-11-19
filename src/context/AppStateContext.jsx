@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps -- setAppState is a stable history-aware setter. */
 import React, { createContext, useState, useContext, useCallback, useEffect, useRef, useMemo } from 'react';
 import { DEFAULTS, DEFAULT_LAYER } from '../constants/defaults';
+import { normalizeFlow } from '../utils/flowSimulation.js';
 
 const SEED_MIN = 1;
 const SEED_MAX = 2147483646;
@@ -112,6 +113,7 @@ export const AppStateProvider = ({ children }) => {
     audioSpawnDirectionMode: 'template',
     audioSpawnDirectionSpread: 0,
     backgroundColor: DEFAULTS.backgroundColor,
+    flow: normalizeFlow(),
     backgroundImage: { src: null, opacity: 1, fit: 'cover', enabled: false },
     globalBlendMode: DEFAULTS.globalBlendMode,
     globalSeed: generateSeed(),
@@ -298,6 +300,16 @@ export const AppStateProvider = ({ children }) => {
       ...prev,
       isFrozen: (typeof value === 'function') ? value(prev.isFrozen) : value,
     }));
+    markDirty();
+  }, [markDirty]);
+
+  const setFlow = useCallback((value) => {
+    setAppState(previous => {
+      const input = typeof value === 'function' ? value(previous.flow) : value;
+      const next = normalizeFlow(input);
+      if (input?.snapshot === previous.flow?.snapshot) next.snapshot = previous.flow.snapshot;
+      return { ...previous, flow: next };
+    });
     markDirty();
   }, [markDirty]);
 
@@ -756,6 +768,7 @@ export const AppStateProvider = ({ children }) => {
           return pruneLayerScopedState({
           ...prevState,
           ...supportedState,
+          flow: normalizeFlow(newState.flow ?? { ...prevState.flow, snapshot: null }),
           editTarget: newState.editTarget?.type === 'selection' ? { type: 'selection' } : { type: 'single' },
           audioSpawnMicReactive: typeof newState.audioSpawnMicReactive === 'boolean'
             ? newState.audioSpawnMicReactive
@@ -863,6 +876,7 @@ export const AppStateProvider = ({ children }) => {
       audioSpawnDirectionMode: 'template',
       audioSpawnDirectionSpread: 0,
       backgroundColor: DEFAULTS.backgroundColor,
+      flow: normalizeFlow(),
       backgroundImage: { src: null, opacity: 1, fit: 'cover', enabled: false },
       globalSeed: generateSeed(),
       globalSpeedMultiplier: DEFAULTS.globalSpeedMultiplier,
@@ -913,6 +927,7 @@ export const AppStateProvider = ({ children }) => {
 
     // Individual setters
     setIsFrozen,
+    setFlow,
     setEnableBreathing,
     setEnableEnergyScaling,
     setEnergyInfluence,
@@ -989,6 +1004,7 @@ export const AppStateProvider = ({ children }) => {
     redo,
     resetHistory,
     setIsFrozen,
+    setFlow,
     setEnableBreathing,
     setEnableEnergyScaling,
     setEnergyInfluence,

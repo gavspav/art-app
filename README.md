@@ -101,7 +101,7 @@ npm run dev
 
 ## Persistence
 
-- Projects, autosaves, parameters, mappings, and audio-file metadata use the isolated `artapp-studio-v1` browser-storage namespace. Older storage is left untouched.
+- Projects, autosaves, parameters, mappings, and audio-file metadata in this branch use the isolated `artapp-flow-v1` browser-storage namespace. Existing `artapp-studio-v1` storage is left untouched. Export a project to JSON from the original studio to open it here.
 - Versioned project files preserve:
   - Layer stack, palettes, toggles (`randomizePalette`, `randomizeNumColors`, Include flags).
   - Global controls (Freeze, Classic Mode, Z-Ignore, speed, blend mode, background, etc.).
@@ -152,6 +152,14 @@ npm run dev
 - While bending, hold **Shift** to scale the affected selection instead of pushing nodes vertically.
 - Shift-drag one open-path endpoint onto another compatible open endpoint to join them.
 - Shift-drag an open-path endpoint onto the opposite endpoint of the same path to close it.
+
+## Flow interaction
+
+- Select **Flow** (the waves icon) in the tool rail. Choose **Push** or **Pull** in its inspector and drag the artwork with a mouse, finger, or Apple Pencil. Two fingers can interact independently.
+- Use the Flow inspector to change strength, reach, elasticity, damping, joining and ambient movement. Shapes keep travelling after a gesture; elasticity controls how much they recover their shape around their current position. Mouse hover and Pencil pressure are optional. **Reset motion** returns the interactive particles to their source positions.
+- Open a saved Art Studio JSON project using **Open project** to load the entire scene. To keep the current arrangement while borrowing colours, opacity and blend mode, use **Apply preset style** in the Flow inspector. The Global/Individual target controls which layers receive the style; background and global blend mode are also applied.
+- Flow approximates closed shape layers as soft forms. Neighbouring layers with the same material can join; layers with different materials retain their order. Images, open paths, imported complex subpaths, and layers beyond the first 24 supported shapes remain ordinary layers. The inspector reports those layers.
+- Flow settings and the visible particle snapshot are included in saved projects and autosaves. Undo/redo restores the snapshot and pauses playback. Image export and recording use the same canvas as the display.
 
 ## MIDI
 

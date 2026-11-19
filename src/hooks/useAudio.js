@@ -37,7 +37,7 @@ const pitchHzTo01 = (hz) => {
 };
 
 // IndexedDB helpers for persisting audio file
-const DB_NAME = 'artapp-studio-v1-audio';
+const DB_NAME = 'artapp-flow-v1-audio';
 const DB_STORE = 'audioFile';
 const DB_VERSION = 1;
 

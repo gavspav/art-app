@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { UiPreferencesProvider, useUiPreferences } from '../UiPreferencesContext.jsx';
 
-const LS_KEY = 'artapp-studio-v1-ui-prefs';
+const LS_KEY = 'artapp-flow-v1-ui-prefs';
 
 let latest;
 function Probe() {
